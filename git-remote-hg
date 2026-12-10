@@ -814,7 +814,7 @@ def export_ref(repo, name, kind, head):
         notes.update(pending_revs)
 
 def export_tag(repo, tag):
-    export_ref(repo, tag, b'tags', scmutil.revsingle(repo, hgref(tag)))
+    export_ref(repo, tag, b'tags', repo[repo.tags().get(hgref(tag))])
 
 def export_bookmark(repo, bmark):
     head = bmarks[hgref(bmark)]
