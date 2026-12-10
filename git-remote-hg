@@ -425,6 +425,13 @@ def fix_file_path(path):
 def export_file(ctx, fname):
     f = ctx.filectx(fname)
     fid = node.hex(f.filenode())
+    path = fixup_path_to_git(fix_file_path(f.path()))
+
+    # skip .hg parts which is a local private which hg will not add to
+    # so that would have required special (and possibly) malicious crafting
+    if path.startswith(b'.hg/') or path == b'.hg':
+        warn(b"Skipping import of '%s'" % (path))
+        return None
 
     if fid in filenodes:
         mark = filenodes[fid]
@@ -438,7 +445,6 @@ def export_file(ctx, fname):
         puts(b"data %d" % len(d))
         puts(f.data())
 
-    path = fixup_path_to_git(fix_file_path(f.path()))
     return (gitmode(f.flags()), mark, path)
 
 def get_filechanges(repo, ctx, parent):
@@ -779,7 +785,7 @@ def export_ref(repo, name, kind, head):
         if len(parents) == 0:
             puts(b'reset %s/%s' % (prefix, ename))
 
-        modified_final = [export_file(c, fname) for fname in modified]
+        modified_final = [r for r in [export_file(c, fname) for fname in modified] if r is not None]
 
         puts(b"commit %s/%s" % (prefix, ename))
         puts(b"mark :%d" % (marks.get_mark(c.hex())))
