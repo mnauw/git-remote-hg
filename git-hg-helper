@@ -244,11 +244,21 @@ class GitHgRepo:
                         continue
                 else:
                     npath = os.path.abspath(hg_path)
+                    old_opt, new_opt = b'relshared', b'shared'
                     # use relative path if possible
                     if check_version(4, 2):
                         npath = os.path.join(b'..', b'..', b'..', b'.hg')
+                        old_opt, new_opt = b'shared', b'relshared'
                     # make sure the shared path is always up-to-date
                     util.writefile(os.path.join(local_hg, b'sharedpath'), npath)
+                    # align repo config with absolute or relative path type
+                    req_path = os.path.join(local_path, b'.hg', b'requires')
+                    if os.path.exists(req_path):
+                        reqs = list(open(req_path, 'rb').read().splitlines())
+                        new_reqs = [x if x != old_opt else new_opt for x in reqs]
+                        if new_reqs != reqs:
+                            with open(req_path, 'wb') as f:
+                                f.write(b'\n'.join(new_reqs))
                 self.hg_repos[r] = os.path.join(local_path)
 
         log('%s determined hg_repos %s', self.identity(), self.hg_repos)
