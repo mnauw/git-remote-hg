@@ -617,6 +617,32 @@ def updatebookmarks(repo, peer):
         if wlock is not None:
             wlock.release()
 
+# version 7.2 added typing and dropped some Dictionary parts from BranchCache
+# (see branchmap.py)
+class BranchCacheWrapper:
+
+    def __init__(self, bc):
+        self._bc = bc
+
+    def __getitem__(self, key):
+        return self._bc.branchheads(key)
+
+    def __contains__(self, key):
+        return key in self._bc
+
+    def iteritems(self):
+        for key in self._bc:
+            yield key, self._bc.branchheads(key)
+
+    items = iteritems
+
+def get_branchmap(repo):
+    bm = repo.branchmap()
+    if hasattr(bm, 'items') or hasattr(bm, 'iteritems'):
+        return bm
+    else:
+        return BranchCacheWrapper(bm)
+
 def get_repo(url, alias):
     global peer
 
