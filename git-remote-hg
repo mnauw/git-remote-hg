@@ -662,7 +662,7 @@ def get_repo(url, alias):
         repo = hg.repository(myui, url)
         if not os.path.exists(dirname):
             os.makedirs(dirname)
-        branchmap = repo.branchmap()
+        branchmap = get_branchmap(repo)
     else:
         shared_path = os.path.join(gitdir, b'hg')
 
@@ -703,7 +703,7 @@ def get_repo(url, alias):
         except:
             die('Repository error')
 
-        branchmap = peer.branchmap()
+        branchmap = get_branchmap(peer)
         heads = []
         for branch, branch_heads in compat.iteritems(branchmap):
             heads.extend(branch_heads)
@@ -1382,7 +1382,7 @@ def checkheads_bmark(repo, ref, ctx, force):
 
 def checkheads(repo, remote, p_revs, force):
 
-    remotemap = remote.branchmap()
+    remotemap = get_branchmap(remote)
     if not remotemap:
         # empty repo
         return True
@@ -1956,6 +1956,13 @@ def main(args):
     global remove_username_quotes
     global marksdir
     global dotfile_suffix
+
+    # newer version (7.2) needs explicit initialization
+    try:
+        import mercurial.initialization
+        mercurial.initialization.init()
+    except ModuleNotFoundError:
+        pass
 
     marks = None
     is_tmp = False
