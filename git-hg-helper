@@ -1070,6 +1070,13 @@ def check_version(*check):
 def main(argv):
     global subcommands
 
+    # newer version (7.2) needs explicit initialization
+    try:
+        import mercurial.initialization
+        mercurial.initialization.init()
+    except ModuleNotFoundError:
+        pass
+
     # as an alias, cwd is top dir, change again to original directory
     reldir = compat.getenv(b'GIT_PREFIX', None)
     if reldir:
